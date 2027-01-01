@@ -9,18 +9,26 @@ original was.
 **There is no file of the game in these downloads.** No pictures, no music, no maps, no story. You need your own disc. What you load is Holmcross Setup, or on Android the app: it has the
 source and a compiler, and builds the program on your own device, in a few minutes. It uses no network for that.
 
+## New in 1.0.2
+
+- **A page "Filters"** (Settings, Screen, Filters). The CRT filter and the curved screen are there now, and new with them:
+  - **Colour styles** for the whole game: Vivid, Warm, Cool, Soft, Old television, Sepia, and Black and white. "Original" is the default and changes nothing.
+  - **Your own adjustments** on top of a style: brightness, contrast, saturation, gamma and colour temperature. You see the game change while you choose.
+
+  Old television goes well with the CRT filter. The French, German, Italian and Spanish words of this page have not been proofread yet either.
+
+Your saves, save states and settings of an earlier version stay as they are.
+
 ## New in 1.0.1
 
 - **European discs.** The game plays from your own European disc, in its language: English, French, German, Italian or Spanish. That one disc is enough. All five have been tested, but nobody has played one from beginning to end yet.
 - **Menus in French, German, Italian and Spanish.** Holmcross's own menus are in the language of your disc, and Setup and the Android app in that of your system.
   **These translations are machine-made and have not been proofread by native speakers yet**, so expect some odd or wrong words. The story and the game's own menus are not affected: those are the official translations on your disc.
   **Your feedback is very welcome:** open an [issue](https://github.com/basvroegop/holmcross/issues) with the language, the text as it is now and how it should be. A screenshot helps.
-- **CRT filter** (Settings, Screen): scanlines, or a whole television with its colours and glow, and a curved screen if you like.
+- **CRT filter** (Settings, Screen, Filters): scanlines, or a whole television with its colours and glow, and a curved screen if you like.
 - **Fast forward and Battle Speed** each have a choice between a button that you press once and one that you hold down.
 - **Opening film without its own black bars** (Settings, Screen), as large as fits on your screen.
 - **A freeze in a shop**, reported by a player at 4x speed: we have not found its cause yet. The game now helps on a text box that never opens, and keeps a file `log-standstill.txt` that says where it stood still. If it happens to you, please send us that file.
-
-Your saves, save states and settings of 1.0.0 stay as they are.
 
 ## What you need
 
