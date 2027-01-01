@@ -10,6 +10,8 @@ Holmcross is a native port of Wild Arms (PlayStation, 1996) for Windows, macOS, 
 
 You can find the latest release under [Releases](../../releases/latest), with a step-by-step guide for each system.
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 ## What you need
 
 The download has no game data in it: no pictures, music, maps or story. You need an image of your own disc as a `.bin` file of about 637 MB, such as `Wild Arms (USA).bin`. An `.iso` or `.chd` file does not work.
