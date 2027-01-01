@@ -133,20 +133,15 @@ static void LookAt( const char *name, void *data )
 // The place that an older game was told: the last line of its disc.txt.
 static void LookAtRemembered( void )
 {
-    static const char *const    files[] = { DISC_FILE, "Holmcross.app/Contents/Resources/" DISC_FILE };
-    char                        path[PATH_MOST], disc[PATH_MOST], message[1000];
-    unsigned                    i;
+    char disc[PATH_MOST], message[1000];
 
-    for ( i = 0; i < 2; i++ ) {
-        Find_Join( path, find.game, files[i] );
-        if ( !Installed_LastLine( path, disc ) ) {
-            continue;
-        }
-        if ( !find.mayAsk && Desktop_Asks( disc ) ) {
-            find.found.left = 1;
-        } else if ( Build_DiscLooksRight( disc, message, sizeof( message ) ) ) {
-            Take( disc );
-        }
+    if ( !Installed_NotedDisc( find.game, disc ) ) {
+        return;
+    }
+    if ( !find.mayAsk && Desktop_Asks( disc ) ) {
+        find.found.left = 1;
+    } else if ( Build_DiscLooksRight( disc, message, sizeof( message ) ) ) {
+        Take( disc );
     }
 }
 

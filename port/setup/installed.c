@@ -466,6 +466,32 @@ static void ForEachOther( const filelist_t *list, const char *root, void (*take)
     System_List( root, WalkOn, &walk );
 }
 
+int Installed_IsWhole( const char *game, const char *version )
+{
+    filelist_t  *list = Installed_ReadList( game, NULL, 0 );
+    char        path[PATH_MOST];
+    int         i, isWhole = list && !strcmp( list->version, version ) && Installed_Program( game, path );
+
+    for ( i = 0; isWhole && i < list->count; i++ ) {
+        isWhole = list->items[i].kind == KIND_OWN || IsAsListed( game, &list->items[i] );
+    }
+    Installed_FreeList( list );
+    return isWhole;
+}
+
+int Installed_NotedDisc( const char *game, char *to )
+{
+    static const char *const    files[] = { DISC_FILE, APP_DISC_FILE };
+    char                        path[PATH_MOST];
+    int                         i, isThere = 0;
+
+    for ( i = 0; i < 2 && !isThere; i++ ) {
+        snprintf( path, sizeof( path ), "%.4000s/%s", game, files[i] );
+        isThere = Installed_LastLine( path, to );
+    }
+    return isThere;
+}
+
 /* ===== After an update ===== */
 
 typedef struct {

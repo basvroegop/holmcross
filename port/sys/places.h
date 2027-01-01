@@ -22,4 +22,8 @@
 #define DISC_FILE       "disc.txt"
 #define MAC_DISC_FILE   "../Resources/disc.txt"
 
+// A launcher for many games (recomplauncher.json) says with this variable where all of them keep what they write: the player's folder is that one then, for the
+// game and for Setup, on every system.
+#define LAUNCHER_DATA   "RECOMPLAUNCHER_DATA"
+
 #endif

@@ -182,7 +182,7 @@ for system; do
 
     say "$system: Setup"
     compile() {
-        zig cc -target $target -std=gnu11 -O2 -s -Wall -Wextra -Wno-unused-parameter -o "$@" port/setup/{main,build,installed,unpack,steps,trial,find,draw,ui,pages,words,window,rehearse}.c "$words" \
+        zig cc -target $target -std=gnu11 -O2 -s -Wall -Wextra -Wno-unused-parameter -o "$@" port/setup/{main,launcher,build,installed,unpack,steps,trial,find,draw,ui,pages,words,window,rehearse}.c "$words" \
             port/setup/{system,desktop}_"$([ $system = windows ] && echo windows || echo unix)".c port/sys/unxz.c port/sys/anydisc.c port/rcheevos/src/rhash/md5.c \
             -Iport/setup -Iport/sys -Iport/rcheevos/include -I"$letters" -I/opt/sdl/include
     }

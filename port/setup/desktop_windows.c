@@ -10,6 +10,7 @@
 #include <string.h>
 #include "desktop.h"
 #include "words.h"
+#include "../sys/places.h"
 
 static wchar_t *Wide( const char *text )
 {
@@ -101,8 +102,11 @@ void Desktop_GameFolder( char *to )
 
 void Desktop_DataFolder( char *to )
 {
-    const wchar_t *chosen = _wgetenv( L"WILDARMS_DATA" );                   // as the game does
+    const wchar_t *chosen = _wgetenv( L"" LAUNCHER_DATA );                  // as the game does
 
+    if ( !chosen || !*chosen ) {
+        chosen = _wgetenv( L"WILDARMS_DATA" );
+    }
     if ( chosen && *chosen ) {
         Narrow( chosen, to );
     } else if ( KnownFolder( &FOLDERID_SavedGames, to ) ) {

@@ -17,6 +17,8 @@ typedef struct {
 } version_t;
 
 void        Installed_Version( const char *game, version_t *to );
+int         Installed_IsWhole( const char *game, const char *version );     // the game of that version, and each of its files is as Setup has put it there
+int         Installed_NotedDisc( const char *game, char *to );              // where that game was told that the disc image lies; to: PATH_MOST. 0: it was not
 int         Installed_Compare( const char *version, const char *other );    // less than 0: the first is older. One that is empty is older than any other
 int         Installed_Program( const char *game, char *path );              // the game's program, when there is one; path: PATH_MOST
 

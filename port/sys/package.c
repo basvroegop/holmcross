@@ -64,13 +64,22 @@ int Package_IsPackaged( void )
     return Port_OnAndroid() || Package_Path( OWN_SDL, path );           // there the program is a library in an app, and nothing lies beside it
 }
 
+const char *Package_LauncherFolder( void )
+{
+    const char *folder = getenv( LAUNCHER_DATA );
+
+    return folder && *folder ? folder : NULL;
+}
+
 #ifndef _WIN32                                  // that one is in windows/start.c
 void Package_DataPath( const char *name, char *path )
 {
     const char  *data = getenv( "XDG_DATA_HOME" ), *home = getenv( "HOME" ), *chosen = getenv( "WILDARMS_DATA" );
     int         length;
 
-    if ( Port_OnWindows() ) {                   // the outside asks Windows for the folder and puts it there (wasm/outside/windows/start.c)
+    if ( Package_LauncherFolder() && !Port_OnWindows() ) {
+        length = snprintf( path, PATH_MAX, "%s/%s", Package_LauncherFolder(), name );
+    } else if ( Port_OnWindows() ) {                   // the outside asks Windows for the folder and puts it there (wasm/outside/windows/start.c)
         if ( !chosen || !*chosen ) {
             Port_Stop( PORT_WORD( "Windows does not say where the folder \"Saved Games\" is." ) );
         }
@@ -312,9 +321,10 @@ void Package_Start( void )
     if ( isatty( STDERR_FILENO ) ) {
         return;
     }
-    Package_DataPath( "log.txt", logPath );
-    Package_DataPath( "log-previous.txt", previous );
-    Package_DataPath( "log-standstill.txt", standstill );
+    // a launcher looks for the newest .log in a folder of its own, and sends that along when a game has crashed
+    Package_DataPath( Package_LauncherFolder() ? "logs/log.log" : "log.txt", logPath );
+    Package_DataPath( Package_LauncherFolder() ? "logs/log-previous.log" : "log-previous.txt", previous );
+    Package_DataPath( Package_LauncherFolder() ? "logs/log-standstill.log" : "log-standstill.txt", standstill );
     Package_MakeFolders( logPath );
     if ( TellsOfTrouble( previous ) ) {
         rename( previous, standstill );

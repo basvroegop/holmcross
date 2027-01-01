@@ -196,6 +196,10 @@ static void CacheFolder( char *to )
 {
     size_t length = snprintf( to, PATH_MAX - 40, "%s", Mods_Folder() );
 
+    if ( Package_LauncherFolder() ) {                   // it leaves a folder "cache" out of its copies of the saves
+        Package_DataPath( "cache/mods", to );
+        return;
+    }
     while ( length > 1 && ( to[length - 1] == '/' || to[length - 1] == '\\' ) ) {
         to[--length] = 0;
     }

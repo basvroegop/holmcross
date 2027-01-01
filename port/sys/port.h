@@ -76,6 +76,7 @@ system_t Port_System( void );                               // the 64-bit progra
 // These write a path of at most PATH_MAX bytes.
 int  Package_Path( const char *name, char *path );      // a file beside the program; whether it is there
 void Package_DataPath( const char *name, char *path );  // a file in $XDG_DATA_HOME/wildarms or ~/.local/share/wildarms
+const char *Package_LauncherFolder( void );             // where a launcher wants all that the game writes, which goes before those; else NULL
 void Package_MakeFolders( const char *path );           // the folders a file is in
 int  Package_IsPackaged( void );
 const char *Package_FindDisc( void );                   // the disc image when --disc= does not name one

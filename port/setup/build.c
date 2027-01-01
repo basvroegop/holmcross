@@ -972,6 +972,21 @@ static int NameIn( const names_t *names, const char *name )
     return i < names->count;
 }
 
+// When all ends half way, the list is there already: by that the next Setup knows that what came behind it is ours.
+static void PutFirst( names_t *names, const char *name )
+{
+    char    first[sizeof( names->names[0] )];
+    int     i;
+
+    for ( i = 0; i < names->count && strcmp( names->names[i], name ); i++ ) {
+    }
+    if ( i < names->count ) {
+        memcpy( first, names->names[0], sizeof( first ) );
+        memcpy( names->names[0], names->names[i], sizeof( first ) );
+        memcpy( names->names[i], first, sizeof( first ) );
+    }
+}
+
 static int Place( build_t *build )
 {
     const char  *game = build->order.game;
@@ -1004,6 +1019,7 @@ static int Place( build_t *build )
         free( names );
         return 0;
     }
+    PutFirst( names, LIST_FILE );
     for ( i = 0; good && i < names->count; i++ ) {
         int had = Has( game, names->names[i] );
 

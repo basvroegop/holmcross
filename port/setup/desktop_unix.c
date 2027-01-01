@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include "desktop.h"
 #include "words.h"
+#include "../sys/places.h"
 
 /* ===== Places ===== */
 
@@ -176,6 +177,12 @@ void Desktop_GameFolder( char *to )
 
 void Desktop_DataFolder( char *to )
 {
+    const char *launcher = getenv( LAUNCHER_DATA );                         // as the game does
+
+    if ( launcher && *launcher ) {
+        snprintf( to, PATH_MOST, "%s", launcher );
+        return;
+    }
 #ifdef __APPLE__
     snprintf( to, PATH_MOST, "%s/Library/Application Support/Wild Arms", Home() );
 #else

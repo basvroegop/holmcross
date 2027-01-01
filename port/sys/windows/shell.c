@@ -23,13 +23,16 @@ static wchar_t *Wide( const char *text )
 /* ===== Places ===== */
 
 // "Saved Games" in the player's own folder: Windows' place for this, which the player can find (AppData is hidden) and which is
-// not copied to OneDrive in the middle of a save, as Documents may be. WILDARMS_DATA names another folder.
+// not copied to OneDrive in the middle of a save, as Documents may be. WILDARMS_DATA names another folder, and a launcher's variable goes before that.
 int Windows_DataFolder( char *folder, int size )
 {
-    const char  *chosen = getenv( "WILDARMS_DATA" );
+    const char  *chosen = getenv( LAUNCHER_DATA );
     PWSTR       wide;
 
     *folder = 0;
+    if ( !chosen || !*chosen ) {
+        chosen = getenv( "WILDARMS_DATA" );
+    }
     if ( chosen && *chosen ) {
         snprintf( folder, size, "%s", chosen );
     } else if ( SHGetKnownFolderPath( &FOLDERID_SavedGames, KF_FLAG_CREATE, NULL, &wide ) == S_OK ) {

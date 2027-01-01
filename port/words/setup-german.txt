@@ -805,6 +805,9 @@ de: trotzdem das Fenster, mit diesen Optionen schon ausgewählt
 en: Removes the game in that folder: what is in the list that Setup has written there, and nothing else. Saves, save states, settings, mods and your\ndisc image stay. --with-disc-copy: a copy of the image that Setup has made there goes too.
 de: Entfernt das Spiel in diesem Ordner: was in der Liste steht, die Setup dort geschrieben hat, und nichts anderes. Spielstände, Savestates,\nEinstellungen, Mods und das eigene Disc-Image bleiben. --with-disc-copy: Eine Kopie des Images, die Setup dort gemacht hat, geht auch weg.
 
+en: For a launcher of games: --prepare builds the game unless it is there already, --play starts it, with whatever options stand behind.
+de: Für einen Launcher: --prepare baut das Spiel, wenn es noch nicht da ist, --play startet es, mit allen Optionen, die dahinter stehen.
+
 == Setup in a terminal: what it says while it works, and at the end
 
 room 30

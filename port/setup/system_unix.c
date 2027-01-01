@@ -573,6 +573,14 @@ end:
     return process;
 }
 
+int System_Become( const char *const *words )
+{
+    fflush( NULL );
+    execv( words[0], (char *const *)words );
+    Failed();
+    return -1;
+}
+
 int System_Ended( process_t *process, int *code )
 {
     int     status;

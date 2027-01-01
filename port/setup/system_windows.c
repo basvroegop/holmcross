@@ -89,6 +89,10 @@ why_t System_WhyKind( void )
     }
 }
 
+#ifndef PROC_THREAD_ATTRIBUTE_JOB_LIST
+#define PROC_THREAD_ATTRIBUTE_JOB_LIST  0x0002000D                          // Windows 10; not in every copy of its headers
+#endif
+
 /* ===== Files ===== */
 
 struct file {
@@ -686,21 +690,23 @@ process_t *System_Start( const char *const *words, const char *folder, const cha
         Failed();
     }
     // only these two, not whatever another thread has open just now
-    InitializeProcThreadAttributeList( NULL, 1, 0, &size );
+    InitializeProcThreadAttributeList( NULL, 2, 0, &size );
     start.lpAttributeList = malloc( size );
-    InitializeProcThreadAttributeList( start.lpAttributeList, 1, 0, &size );
+    InitializeProcThreadAttributeList( start.lpAttributeList, 2, 0, &size );
     UpdateProcThreadAttribute( start.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles, sizeof( handles ), NULL, NULL );
     start.StartupInfo.hStdInput = handles[0];
     start.StartupInfo.hStdOutput = start.StartupInfo.hStdError = handles[1];
-    // in a job of its own: whatever it starts is in it too, and all of it ends when Setup does, however that happens
+    // in a job of its own: whatever it starts is in it too, and all of it ends when Setup does, however that happens. In it from the first moment: one that Setup was ended
+    // over, before it was in any, stood still for ever and held its file, and the next Setup could not go on
     process->job = CreateJobObjectW( NULL, NULL );
     SetInformationJobObject( process->job, JobObjectExtendedLimitInformation, &limits, sizeof( limits ) );
+    UpdateProcThreadAttribute( start.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_JOB_LIST, &process->job, sizeof( process->job ), NULL, NULL );
     if ( good && !CreateProcessW( program, line, NULL, NULL, TRUE, CREATE_SUSPENDED | CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS | CREATE_UNICODE_ENVIRONMENT
                                   | EXTENDED_STARTUPINFO_PRESENT, block, where, &start.StartupInfo, &made ) ) {
         good = Failed();
     }
     if ( good ) {
-        AssignProcessToJobObject( process->job, made.hProcess );
+        AssignProcessToJobObject( process->job, made.hProcess );            // for Wine, should it not know that
         ResumeThread( made.hThread );
         CloseHandle( made.hThread );
         process->handle = made.hProcess;
@@ -720,6 +726,34 @@ process_t *System_Start( const char *const *words, const char *folder, const cha
     free( block );
     free( out );
     return process;
+}
+
+// Windows has no such thing. So this one waits, and both end together whichever is ended.
+int System_Become( const char *const *words )
+{
+    STARTUPINFOW        start = { .cb = sizeof( start ) };
+    PROCESS_INFORMATION made;
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits = { .BasicLimitInformation = { .LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE } };
+    wchar_t             *program = Wide( words[0] ), *line = CommandLine( words );
+    HANDLE              job = CreateJobObjectW( NULL, NULL );
+    DWORD               code = 1;
+    int                 good;
+
+    Turn( program );
+    SetInformationJobObject( job, JobObjectExtendedLimitInformation, &limits, sizeof( limits ) );
+    good = CreateProcessW( program, line, NULL, NULL, FALSE, CREATE_SUSPENDED, NULL, NULL, &start, &made ) || Failed();
+    if ( good ) {
+        AssignProcessToJobObject( job, made.hProcess );
+        ResumeThread( made.hThread );
+        WaitForSingleObject( made.hProcess, INFINITE );
+        GetExitCodeProcess( made.hProcess, &code );
+        CloseHandle( made.hThread );
+        CloseHandle( made.hProcess );
+    }
+    CloseHandle( job );
+    free( program );
+    free( line );
+    return good ? (int)( code & 0x7FFFFFFF ) : -1;
 }
 
 int System_Ended( process_t *process, int *code )

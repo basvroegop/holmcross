@@ -59,6 +59,8 @@ typedef struct process process_t;
 // words: the program's path first, a NULL last. folder: where it runs. variables: "NAME=VALUE", a NULL last: these and the few that a system needs are all it
 // finds in its environment. output: a file for what it says. It gives way to other programs. NULL: it does not start.
 process_t   *System_Start( const char *const *words, const char *folder, const char *const *variables, const char *output );
+int         System_Become( const char *const *words );                      // that program goes on in the place of this one, with all that this one has in its environment: what it
+                                                                            // ended with, on Windows; elsewhere it does not come back. -1: it does not start
 int         System_Ended( process_t *process, int *code );                  // whether it has; only once, for then "process" is gone
 void        System_End( process_t *process );                               // it and all that it has started
 int         System_IsRunning( const char *program );                        // whether a program of this user runs that was started from this file

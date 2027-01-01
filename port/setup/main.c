@@ -8,6 +8,7 @@
 #include "build.h"
 #include "desktop.h"
 #include "installed.h"
+#include "launcher.h"
 #include "system.h"
 #include "window.h"
 #include "words.h"
@@ -47,6 +48,8 @@ static int Usage( void )
     fprintf( stderr, "\n%s holmcross-setup --remove=FOLDER [--with-disc-copy]\n%s\n", Word( "or:" ),
              Word( "Removes the game in that folder: what is in the list that Setup has written there, and nothing else. Saves, save states, settings, mods and your\n"
                    "disc image stay. --with-disc-copy: a copy of the image that Setup has made there goes too." ) );
+    fprintf( stderr, "\n%s holmcross-setup --prepare|--play --disc=FILE --to=FOLDER\n%s\n", Word( "or:" ),
+             Word( "For a launcher of games: --prepare builds the game unless it is there already, --play starts it, with whatever options stand behind." ) );
     return 2;
 }
 
@@ -174,16 +177,57 @@ static int RemoveInTerminal( const char *folder, int withDisc )
     return 0;
 }
 
+// For "--play": everything that is not for us is for the game. -1: there is none.
+static int Play( int argc, char **argv, order_t *order )
+{
+    char        **options = calloc( argc, sizeof( *options ) );
+    const char  *value;
+    int         i, count = 0, result;
+
+    for ( i = 1; i < argc; i++ ) {
+        if ( ( value = Value( argv[i], "--disc=" ) ) ) {
+            order->disc = *value ? value : NULL;
+        } else if ( ( value = Value( argv[i], "--to=" ) ) ) {
+            order->game = value;
+        } else if ( strcmp( argv[i], "--play" ) ) {
+            options[count++] = argv[i];
+        }
+    }
+    result = order->game && *order->game ? Launcher_Play( order->game, order->disc, options, count ) : Usage();
+    free( options );
+    return result;
+}
+
+static int Has( int argc, char **argv, const char *word )
+{
+    int i;
+
+    for ( i = 1; i < argc; i++ ) {
+        if ( !strcmp( argv[i], word ) ) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int main( int argc, char **argv )
 {
     static char     download[PATH_MOST], library[PATH_MOST], beside[PATH_MOST];
     order_t         order = { .download = download };
     const char      *value, *script = NULL, *remove = NULL, *why;
-    int             i, wantsWindow = 0, withDiscCopy = 0, options = 0, result;
+    int             i, wantsWindow = 0, withDiscCopy = 0, prepares = 0, options = 0, result;
 
     argv = System_Words( &argc, argv );
     Words_Choose( NULL );
     FindDownload( download, library, beside );
+    if ( Has( argc, argv, "--play" ) ) {
+        result = Play( argc, argv, &order );
+        if ( result >= 0 ) {
+            return result;
+        }
+        wantsWindow = 1;                                                // there is no game yet: the window can build it
+        argc = 1;
+    }
     for ( i = 1; i < argc; i++, options++ ) {
         if ( ( value = Value( argv[i], "--disc=" ) ) ) {
             order.disc = value;
@@ -212,6 +256,8 @@ int main( int argc, char **argv )
             order.copyDisc = 1;
         } else if ( !strcmp( argv[i], "--keep" ) ) {
             order.keep = 1;
+        } else if ( !strcmp( argv[i], "--prepare" ) ) {
+            prepares = 1;
         } else if ( !strcmp( argv[i], "--window" ) ) {
             wantsWindow = 1;
         } else if ( Value( argv[i], "-psn_" ) ) {                       // an older Finder says who it has started
@@ -222,6 +268,11 @@ int main( int argc, char **argv )
     }
     if ( remove ) {
         return options > 1 + withDiscCopy ? Usage() : RemoveInTerminal( remove, withDiscCopy );
+    }
+    if ( prepares && order.game && *order.game ) {
+        order.disc = order.disc && *order.disc ? order.disc : NULL;
+        System_OnStop( Stop );
+        return Launcher_Prepare( &order, &building );
     }
     if ( script || wantsWindow || !options ) {
         wishes_t wishes = { .download = order.download, .beside = beside, .disc = order.disc, .game = order.game, .copyDisc = order.copyDisc, .overNewer = order.overNewer, .jobs = order.jobs, .keep = order.keep };
