@@ -7,7 +7,7 @@
 #     docker build -t wildarms-kit -f port/docker/Dockerfile.kit port
 #     WILDARMS_IMAGE=wildarms-kit port/pk port/setup/make-setup.sh android                what the app for Android builds the game with, for port/android/make-apk.sh
 #
-# They come to build/port/setup/: SYSTEM/ is the folder as the player has it unpacked, Holmcross-setup-SYSTEM.zip or .tar.gz the archive to give out. Nothing of the
+# They come to build/port/setup/: SYSTEM/ is the folder as the player has it unpacked, Holmcross-VERSION-SYSTEM.zip or .tar.gz the archive to give out. Nothing of the
 # game is in them, nor of Sony: port/tests/setup.py contents looks through them for that. port/setup/pictures.txt has to be there (port/tests/setup.py pictures).
 #
 # The text of a page for them, with their sizes and checksums, is page.sh's.
@@ -215,13 +215,19 @@ for system; do
     sh port/setup/licences.sh "$files/licences" "$TOOLS/zig"
     [ "$system" != windows ] || sed -i 's/\r*$/\r/' "$out/README.txt" "$files"/licences/*.txt
     case "$system" in mac*) rcodesign sign "$out/Holmcross Setup.app" ;; esac
+    cp recomplauncher.json "$out/"                  # for a launcher of many games, which reads it only here
 
     say "$system: the archive"
-    name="Holmcross-setup-$system"
-    if [ "$system" = windows ]; then
-        rm -f "$to/$name.zip"; ln -s "$out" "$tmp/$name"; ( cd "$tmp" && zip -q -r -X "$to/$name.zip" "$name" )
-    else
+    # a launcher of games goes by the words in these names, and on a Mac only by a .zip
+    case "$system" in linux|windows) name="$system-x64" ;; mac) name=macos-arm64 ;; *) name=macos-x64 ;; esac
+    rm -f "$to"/Holmcross-*-$name.*
+    name="Holmcross-$version-$name"
+    if [ "$system" = linux ]; then
         tar czf "$to/$name.tar.gz" --owner=0 --group=0 --transform "flags=r;s|^$system|$name|" -C "$to" "$system"
+    else
+        mkdir "$tmp/zip"; cp -a "$out" "$tmp/zip/$name"
+        ( cd "$tmp/zip" && zip -q -r -X -y "$to/$name.zip" "$name" )
+        rm -rf "$tmp/zip"
     fi
     cat "$files/parts.txt"; ls -l "$out" "$files" "$to"; du -sm "$tools" "$tree" | sed "s|$tmp||"
     chmod -R u+w "$tmp/$system"; rm -rf "${tmp:?}/$system"

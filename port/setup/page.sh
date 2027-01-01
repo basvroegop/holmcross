@@ -3,12 +3,13 @@
 #
 #     port/setup/page.sh        after make-setup.sh (all systems) and port/android/sign-apk.sh ... build/android/release/holmcross-kit.apk
 #
-# -> build/release: the four downloads of Setup, Holmcross-android.apk, SHA256SUMS.txt and PAGE.md. It publishes nothing.
+# -> build/release: the four downloads of Setup, Holmcross-VERSION-android-arm64.apk, SHA256SUMS.txt and PAGE.md. It publishes nothing.
 set -e
 cd "$(dirname "$0")/../.."
 version="$(sh port/package/version.sh)"
 setup=build/port/setup; apk=build/android/release/holmcross-kit.apk; to=build/release
-files="Holmcross-setup-linux.tar.gz Holmcross-setup-windows.zip Holmcross-setup-mac.tar.gz Holmcross-setup-mac-intel.tar.gz"
+name="Holmcross-$version"; app="$name-android-arm64.apk"
+files="$name-linux-x64.tar.gz $name-windows-x64.zip $name-macos-arm64.zip $name-macos-x64.zip"
 for file in $files; do
     [ -e "$setup/$file" ] || { echo "page: $setup/$file is not there: make-setup.sh" >&2; exit 1; }
 done
@@ -21,19 +22,19 @@ rm -rf $to; mkdir -p $to
 for file in $files; do
     cp $setup/$file $to/
 done
-cp $apk $to/Holmcross-android.apk
+cp $apk $to/$app
 cd $to
-sha256sum $files Holmcross-android.apk > SHA256SUMS.txt
+sha256sum $files $app > SHA256SUMS.txt
 sed -e '1,/-->/d' -e "s/@VERSION@/$version/g" -e '/^@SUMS@$/{r SHA256SUMS.txt
     d}' ../../port/setup/PAGE.md > PAGE.md
 size() {
     sed -i "s/@SIZE $1@/$(stat -c %s "$2" | awk '{ printf "%.0f MB", $1 / 1000000 }')/" PAGE.md
 }
-size linux Holmcross-setup-linux.tar.gz
-size windows Holmcross-setup-windows.zip
-size mac Holmcross-setup-mac.tar.gz
-size mac-intel Holmcross-setup-mac-intel.tar.gz
-size android Holmcross-android.apk
+size linux $name-linux-x64.tar.gz
+size windows $name-windows-x64.zip
+size mac $name-macos-arm64.zip
+size mac-intel $name-macos-x64.zip
+size android $app
 if grep -n '@[A-Z]' PAGE.md; then
     echo "page: something was not filled in" >&2
     exit 1

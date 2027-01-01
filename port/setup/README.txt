@@ -26,7 +26,7 @@ How to start it:
    Then, once:
        macOS 15 and newer:  System Settings, Privacy & Security, all the way down: "Holmcross Setup" was blocked, "Open Anyway".
        macOS 11 to 14:      right-click the app, Open, and once more "Open".
-   Or in Terminal, with the folder of the download:  xattr -dr com.apple.quarantine "/path/of/Holmcross-setup-mac"
+   Or in Terminal, with the folder of the download:  xattr -dr com.apple.quarantine "/path/of/Holmcross-...-macos-..."
 3. Press "Find it", and Setup looks for the disc image in Downloads and on drives; or "Choose...", and show it: the .bin file, or the
    .cue that belongs to it. macOS then asks whether Setup may look there.
 [linux windows]

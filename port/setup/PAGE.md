@@ -40,11 +40,11 @@ Your saves, save states and settings of an earlier version stay as they are.
 
 | for | file | size |
 |---|---|---|
-| Linux, Steam Deck | `Holmcross-setup-linux.tar.gz` | @SIZE linux@ |
-| Windows | `Holmcross-setup-windows.zip` | @SIZE windows@ |
-| Mac with Apple's chip (M1 and newer) | `Holmcross-setup-mac.tar.gz` | @SIZE mac@ |
-| Mac with an Intel chip | `Holmcross-setup-mac-intel.tar.gz` | @SIZE mac-intel@ |
-| Android | `Holmcross-android.apk` | @SIZE android@ |
+| Linux, Steam Deck | `Holmcross-@VERSION@-linux-x64.tar.gz` | @SIZE linux@ |
+| Windows | `Holmcross-@VERSION@-windows-x64.zip` | @SIZE windows@ |
+| Mac with Apple's chip (M1 and newer) | `Holmcross-@VERSION@-macos-arm64.zip` | @SIZE mac@ |
+| Mac with an Intel chip | `Holmcross-@VERSION@-macos-x64.zip` | @SIZE mac-intel@ |
+| Android | `Holmcross-@VERSION@-android-arm64.apk` | @SIZE android@ |
 
 ## Steam Deck
 
