@@ -1,0 +1,565 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Holmcross",
+  "repo": "basvroegop/holmcross",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Wild Arms, American (SCUS-94608) or European",
+      "help": "The .bin file of your own disc, of about 637 MB. The game is in the language of the disc: English, French, German, Italian or Spanish.",
+      "role": "game",
+      "formats": [{"type": "file", "extensions": ["bin", "cue"]}],
+      "check": {"ids": ["SCUS-94608", "SCES-00321", "SCES-01171", "SCES-01172", "SCES-01173", "SCES-01174"]},
+      "dumps": [
+        {"name": "Wild Arms (USA)", "size": 637163856, "crc32": "53a5248c"},
+        {"name": "Wild Arms (Europe)", "size": 637203840, "crc32": "b3f2fb63"},
+        {"name": "Wild Arms (France)", "size": 637206192, "crc32": "2a3ff23b"},
+        {"name": "Wild Arms (Germany)", "size": 637206192, "crc32": "b1e468f5"},
+        {"name": "Wild Arms (Italy)", "size": 637203840, "crc32": "eda4ea0b"},
+        {"name": "Wild Arms (Spain)", "size": 637203840, "crc32": "ecdfea62"}
+      ]
+    }
+  ],
+  "prepare": {
+    "program": ["files/holmcross-setup.exe", "holmcross-setup", "Holmcross Setup.app"],
+    "args": ["--prepare", "--to={data}/game", "--disc={input:game}"],
+    "label": "Building the game out of its source. This takes a few minutes, once for each version.",
+    "done": ["{data}/game/setup-files.txt"]
+  },
+  "start": {
+    "program": ["Holmcross Setup.exe", "holmcross-setup", "Holmcross Setup.app"],
+    "args": ["--play", "--to={data}/game", "--disc={input:game}"],
+    "opens": "game"
+  },
+  "saves": ["{data}/*.mcd", "{data}/*.mcd.maps", "{data}/states", "{data}/settings.txt"],
+  "folders": {"logs": [{"path": "{data}/logs"}], "mods": [{"path": "{data}/mods"}], "saves": [{"path": "{data}"}]},
+  "actions": [
+    {
+      "id": "mods",
+      "label": "Open Mods Folder",
+      "help": "A mod is one file or a folder. Switch it on in the game: Settings, Mods.",
+      "open": "mods"
+    },
+    {"id": "saves", "label": "Open Saves Folder", "open": "saves"}
+  ],
+  "config": [{"format": "ini", "file": [{"path": "{data}/settings.txt"}]}],
+  "settings": [
+    {
+      "id": "screen",
+      "label": "Screen",
+      "help": "Fullscreen or windowed. F11 does the same.",
+      "group": "Screen",
+      "choices": [{"label": "Window", "set": {"screen": "window"}}, {"label": "Full screen", "set": {"screen": "full"}}],
+      "defaults": {"screen": "full"}
+    },
+    {
+      "id": "size",
+      "label": "Picture size",
+      "help": "Fully stretched or integer scale. F10 toggles as well.",
+      "group": "Screen",
+      "choices": [{"label": "Fill the screen", "set": {"size": "fill"}}, {"label": "Integer scale", "set": {"size": "whole"}}],
+      "defaults": {"size": "fill"}
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "help": "Wider than 4:3 shows more at the sides of maps and battles.",
+      "group": "Screen",
+      "choices": [
+        {"label": "4:3", "set": {"aspect": "4:3"}},
+        {"label": "16:10", "set": {"aspect": "16:10"}},
+        {"label": "16:9", "set": {"aspect": "16:9"}},
+        {"label": "Screen Size", "set": {"aspect": "screen"}}
+      ],
+      "defaults": {"aspect": "4:3"}
+    },
+    {
+      "id": "strips",
+      "label": "Black strips",
+      "help": "Original game cropped the top and bottom, this removes those strips.",
+      "group": "Screen",
+      "choices": [{"label": "Original", "set": {"strips": "original"}}, {"label": "Filled", "set": {"strips": "filled"}}],
+      "defaults": {"strips": "original"}
+    },
+    {
+      "id": "openingfilm",
+      "label": "Opening film",
+      "help": "Without its own black bars it is drawn as large as fits. Nothing is cut off.",
+      "group": "Screen",
+      "choices": [{"label": "Original", "set": {"openingfilm": "original"}}, {"label": "Without bars", "set": {"openingfilm": "nobars"}}],
+      "defaults": {"openingfilm": "original"}
+    },
+    {
+      "id": "fieldzoom",
+      "label": "Location zoom",
+      "help": "Towns and dungeons from farther off or nearer. Small rooms do not go farther.",
+      "group": "Screen",
+      "choices": [
+        {"label": "0.5x", "set": {"fieldzoom": "1/2"}},
+        {"label": "0.67x", "set": {"fieldzoom": "2/3"}},
+        {"label": "Original", "set": {"fieldzoom": "original"}},
+        {"label": "1.33x", "set": {"fieldzoom": "4/3"}},
+        {"label": "1.5x", "set": {"fieldzoom": "3/2"}},
+        {"label": "2x", "set": {"fieldzoom": "2"}}
+      ],
+      "defaults": {"fieldzoom": "original"}
+    },
+    {
+      "id": "worldzoom",
+      "label": "World map zoom",
+      "help": "The world from farther off or nearer, on foot, in vehicles and in the air.",
+      "group": "Screen",
+      "choices": [
+        {"label": "0.5x", "set": {"worldzoom": "1/2"}},
+        {"label": "0.67x", "set": {"worldzoom": "2/3"}},
+        {"label": "Original", "set": {"worldzoom": "original"}},
+        {"label": "1.33x", "set": {"worldzoom": "4/3"}},
+        {"label": "1.5x", "set": {"worldzoom": "3/2"}},
+        {"label": "2x", "set": {"worldzoom": "2"}}
+      ],
+      "defaults": {"worldzoom": "original"}
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "help": "Sharper models and battles. Mostly affects battles.",
+      "group": "Screen",
+      "choices": [
+        {"label": "Original", "set": {"resolution": "1"}},
+        {"label": "2x", "set": {"resolution": "2"}},
+        {"label": "3x", "set": {"resolution": "3"}},
+        {"label": "4x", "set": {"resolution": "4"}},
+        {"label": "5x", "set": {"resolution": "5"}},
+        {"label": "6x", "set": {"resolution": "6"}},
+        {"label": "7x", "set": {"resolution": "7"}},
+        {"label": "8x", "set": {"resolution": "8"}}
+      ],
+      "defaults": {"resolution": "1"}
+    },
+    {
+      "id": "smooth",
+      "label": "Smooth movement",
+      "help": "Models no longer tremble when they move. From resolution 2x on.",
+      "group": "Screen",
+      "choices": [{"label": "On", "set": {"smooth": "on"}}, {"label": "Off", "set": {"smooth": "off"}}],
+      "defaults": {"smooth": "on"}
+    },
+    {
+      "id": "dithering",
+      "label": "Dithering",
+      "help": "The console's fine dot pattern in smooth colours, as in battles.",
+      "group": "Screen",
+      "choices": [{"label": "On", "set": {"dithering": "on"}}, {"label": "Off", "set": {"dithering": "off"}}],
+      "defaults": {"dithering": "on"}
+    },
+    {
+      "id": "sixty",
+      "label": "60 fps",
+      "help": "Renders battles at 60 fps, using interpolation.",
+      "group": "Screen",
+      "choices": [{"label": "Off", "set": {"sixty": "off"}}, {"label": "On", "set": {"sixty": "on"}}],
+      "defaults": {"sixty": "off"}
+    },
+    {
+      "id": "crt",
+      "label": "CRT filter",
+      "help": "Like an old television: only its dark lines, or its colours and glow too.",
+      "group": "Filters",
+      "choices": [
+        {"label": "Off", "set": {"crt": "off"}},
+        {"label": "Scanlines", "set": {"crt": "lines"}},
+        {"label": "Television", "set": {"crt": "television"}}
+      ],
+      "defaults": {"crt": "off"}
+    },
+    {
+      "id": "curved",
+      "label": "Curved screen",
+      "help": "The picture bulges like the glass of that television. Needs a CRT filter.",
+      "group": "Filters",
+      "choices": [{"label": "Off", "set": {"curved": "off"}}, {"label": "On", "set": {"curved": "on"}}],
+      "defaults": {"curved": "off"}
+    },
+    {
+      "id": "colours",
+      "label": "Colour style",
+      "help": "Other colours for the whole picture. The rows below work on top of them.",
+      "group": "Filters",
+      "choices": [
+        {"label": "Original", "set": {"colours": "original"}},
+        {"label": "Vivid", "set": {"colours": "vivid"}},
+        {"label": "Warm", "set": {"colours": "warm"}},
+        {"label": "Cool", "set": {"colours": "cool"}},
+        {"label": "Soft", "set": {"colours": "soft"}},
+        {"label": "Old television", "set": {"colours": "television"}},
+        {"label": "Sepia", "set": {"colours": "sepia"}},
+        {"label": "Black and white", "set": {"colours": "blackandwhite"}}
+      ],
+      "defaults": {"colours": "original"}
+    },
+    {
+      "id": "brightness",
+      "label": "Brightness",
+      "help": "How light the whole picture is. Black stays black.",
+      "group": "Filters",
+      "slider": {"key": "brightness", "min": -5, "max": 5, "step": 1, "format": "%d"},
+      "defaults": {"brightness": "0"}
+    },
+    {
+      "id": "contrast",
+      "label": "Contrast",
+      "help": "How far light and dark lie apart. Less makes the picture softer.",
+      "group": "Filters",
+      "slider": {"key": "contrast", "min": -5, "max": 5, "step": 1, "format": "%d"},
+      "defaults": {"contrast": "0"}
+    },
+    {
+      "id": "saturation",
+      "label": "Saturation",
+      "help": "How strong the colours are. At -5 nothing of them is left.",
+      "group": "Filters",
+      "slider": {"key": "saturation", "min": -5, "max": 5, "step": 1, "format": "%d"},
+      "defaults": {"saturation": "0"}
+    },
+    {
+      "id": "gamma",
+      "label": "Gamma",
+      "help": "Makes dark places lighter or darker. Black and white stay as they are.",
+      "group": "Filters",
+      "slider": {"key": "gamma", "min": -5, "max": 5, "step": 1, "format": "%d"},
+      "defaults": {"gamma": "0"}
+    },
+    {
+      "id": "temperature",
+      "label": "Colour temperature",
+      "help": "To the right warmer, like the light of a lamp. To the left cooler.",
+      "group": "Filters",
+      "slider": {"key": "temperature", "min": -5, "max": 5, "step": 1, "format": "%d"},
+      "defaults": {"temperature": "0"}
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "help": "The loudness of everything together.",
+      "group": "Sound",
+      "slider": {"key": "volume", "min": 0, "max": 10, "step": 1, "format": "%d"},
+      "defaults": {"volume": "10"}
+    },
+    {
+      "id": "buttons",
+      "label": "Button symbols",
+      "help": "The buttons the game shows. Automatic goes by the controller you use.",
+      "group": "Controller",
+      "choices": [
+        {"label": "PlayStation", "set": {"buttons": "playstation"}},
+        {"label": "PlayStation 5", "set": {"buttons": "ps5"}},
+        {"label": "Xbox", "set": {"buttons": "xbox"}},
+        {"label": "Steam Deck", "set": {"buttons": "deck"}},
+        {"label": "Nintendo", "set": {"buttons": "nintendo"}},
+        {"label": "Keyboard", "set": {"buttons": "keyboard"}},
+        {"label": "Automatic", "set": {"buttons": "auto"}}
+      ],
+      "defaults": {"buttons": "playstation"}
+    },
+    {
+      "id": "keyboard",
+      "label": "Keyboard",
+      "help": "Whether the keyboard still plays while a controller is connected.",
+      "group": "Controller",
+      "choices": [{"label": "Alone", "set": {"keyboard": "alone"}}, {"label": "Beside controller", "set": {"keyboard": "beside"}}],
+      "defaults": {"keyboard": "alone"}
+    },
+    {
+      "id": "smallmap",
+      "label": "Minimap",
+      "help": "Shows a small minimap in the corner of the screen.",
+      "group": "Map",
+      "choices": [
+        {"label": "Off", "set": {"smallmap": "off"}},
+        {"label": "Upper right", "set": {"smallmap": "upperright"}},
+        {"label": "Upper left", "set": {"smallmap": "upperleft"}},
+        {"label": "Lower right", "set": {"smallmap": "lowerright"}},
+        {"label": "Lower left", "set": {"smallmap": "lowerleft"}}
+      ],
+      "defaults": {"smallmap": "off"}
+    },
+    {
+      "id": "maplook",
+      "label": "Map style",
+      "help": "Either a silhouette or a miniaturized version of the game tiles.",
+      "group": "Map",
+      "choices": [{"label": "Game tiles", "set": {"maplook": "tiles"}}, {"label": "Silhouette", "set": {"maplook": "flat"}}],
+      "defaults": {"maplook": "tiles"}
+    },
+    {
+      "id": "maprooms",
+      "label": "Minimap locations",
+      "help": "Toggle between seeing entire location map or only explored areas.",
+      "group": "Map",
+      "choices": [{"label": "Explored areas", "set": {"maprooms": "seen"}}, {"label": "Entire map", "set": {"maprooms": "whole"}}],
+      "defaults": {"maprooms": "seen"}
+    },
+    {
+      "id": "mapchests",
+      "label": "Chests on maps",
+      "help": "See chest and/or item locations on location map.",
+      "group": "Map",
+      "choices": [
+        {"label": "Off", "set": {"mapchests": "off"}},
+        {"label": "Chests", "set": {"mapchests": "on"}},
+        {"label": "Chests + Items", "set": {"mapchests": "hidden"}}
+      ],
+      "defaults": {"mapchests": "off"}
+    },
+    {
+      "id": "mapcount",
+      "label": "Chest counter",
+      "help": "Show a counter with remaining items on each location map.",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"mapcount": "off"}}, {"label": "On", "set": {"mapcount": "on"}}],
+      "defaults": {"mapcount": "off"}
+    },
+    {
+      "id": "mapcontents",
+      "label": "Chest contents",
+      "help": "The large map tells what is in each marked chest. It gives secrets away!",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"mapcontents": "off"}}, {"label": "On", "set": {"mapcontents": "on"}}],
+      "defaults": {"mapcontents": "off"}
+    },
+    {
+      "id": "mappeople",
+      "label": "People on maps",
+      "help": "A green dot for a person or an animal.",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"mappeople": "off"}}, {"label": "On", "set": {"mappeople": "on"}}],
+      "defaults": {"mappeople": "off"}
+    },
+    {
+      "id": "mapshops",
+      "label": "Shops and inns",
+      "help": "Inns, shops, guilds, places to save, and who reloads or improves your ARMs.",
+      "group": "Map",
+      "choices": [
+        {"label": "Off", "set": {"mapshops": "off"}},
+        {"label": "Visited", "set": {"mapshops": "visited"}},
+        {"label": "All", "set": {"mapshops": "all"}}
+      ],
+      "defaults": {"mapshops": "off"}
+    },
+    {
+      "id": "maptrail",
+      "label": "Trail on maps",
+      "help": "Dots for your last steps in this room: the fainter, the longer ago.",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"maptrail": "off"}}, {"label": "On", "set": {"maptrail": "on"}}],
+      "defaults": {"maptrail": "off"}
+    },
+    {
+      "id": "mapdark",
+      "label": "Maps in the dark",
+      "help": "Enabling this allows you to see the location map in completely dark rooms.",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"mapdark": "off"}}, {"label": "On", "set": {"mapdark": "on"}}],
+      "defaults": {"mapdark": "off"}
+    },
+    {
+      "id": "largemap",
+      "label": "Better World Map",
+      "help": "Replaces native world-map with a bigger, more interactive alternative.",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"largemap": "off"}}, {"label": "On", "set": {"largemap": "on"}}],
+      "defaults": {"largemap": "off"}
+    },
+    {
+      "id": "earlyworldmap",
+      "label": "Early World Map",
+      "help": "Have access to world map before acquiring Magic Map.",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"earlyworldmap": "off"}}, {"label": "On", "set": {"earlyworldmap": "on"}}],
+      "defaults": {"earlyworldmap": "off"}
+    },
+    {
+      "id": "worldonmap",
+      "label": "Locations on map",
+      "help": "Toggle between seeing entire map or only explored locations.",
+      "group": "Map",
+      "choices": [{"label": "Whole", "set": {"worldonmap": "whole"}}, {"label": "Explored", "set": {"worldonmap": "explored"}}],
+      "defaults": {"worldonmap": "whole"}
+    },
+    {
+      "id": "mapplaces",
+      "label": "Items on world map",
+      "help": "Show remaining items at each location on world map, along with the legend.",
+      "group": "Map",
+      "choices": [{"label": "Off", "set": {"mapplaces": "off"}}, {"label": "On", "set": {"mapplaces": "on"}}],
+      "defaults": {"mapplaces": "on"}
+    },
+    {
+      "id": "battle",
+      "label": "Battle transition",
+      "help": "Fast: the field fades into the battle, where everybody is ready.",
+      "group": "Settings",
+      "choices": [{"label": "Original", "set": {"battle": "original"}}, {"label": "Fast", "set": {"battle": "quick"}}],
+      "defaults": {"battle": "original"}
+    },
+    {
+      "id": "battlespeed",
+      "label": "Battle Speed",
+      "help": "Fights go faster, menus and messages do not. R3 is the button for it.",
+      "group": "Settings",
+      "choices": [
+        {"label": "1x", "set": {"battlespeed": "1"}},
+        {"label": "2x", "set": {"battlespeed": "2"}},
+        {"label": "3x", "set": {"battlespeed": "3"}},
+        {"label": "4x", "set": {"battlespeed": "4"}}
+      ],
+      "defaults": {"battlespeed": "1"}
+    },
+    {
+      "id": "battlespeedmode",
+      "label": "Battle Speed mode",
+      "help": "Toggle: R3 goes to the next speed. Hold: faster only while R3 is down.",
+      "group": "Settings",
+      "choices": [{"label": "Toggle", "set": {"battlespeedmode": "toggle"}}, {"label": "Hold", "set": {"battlespeedmode": "hold"}}],
+      "defaults": {"battlespeedmode": "toggle"}
+    },
+    {
+      "id": "enemyhp",
+      "label": "Enemy HP bars",
+      "help": "A bar at each enemy with what is left. Or only once Analyze has told its HP.",
+      "group": "Settings",
+      "choices": [
+        {"label": "Off", "set": {"enemyhp": "off"}},
+        {"label": "After Analyze", "set": {"enemyhp": "analyzed"}},
+        {"label": "Always", "set": {"enemyhp": "always"}}
+      ],
+      "defaults": {"enemyhp": "off"}
+    },
+    {
+      "id": "partyhp",
+      "label": "Party HP bars",
+      "help": "The same bar at each of your own.",
+      "group": "Settings",
+      "choices": [{"label": "Off", "set": {"partyhp": "off"}}, {"label": "On", "set": {"partyhp": "on"}}],
+      "defaults": {"partyhp": "off"}
+    },
+    {
+      "id": "enemyweakness",
+      "label": "Enemy weakness",
+      "help": "The element that hits an enemy double. Or only once Analyze has told it.",
+      "group": "Settings",
+      "choices": [
+        {"label": "Off", "set": {"enemyweakness": "off"}},
+        {"label": "After Analyze", "set": {"enemyweakness": "analyzed"}},
+        {"label": "Always", "set": {"enemyweakness": "always"}}
+      ],
+      "defaults": {"enemyweakness": "off"}
+    },
+    {
+      "id": "idleinmenus",
+      "label": "Idle in menus",
+      "help": "In a battle, those who stand and wait keep moving while a menu is open.",
+      "group": "Settings",
+      "choices": [{"label": "Off", "set": {"idleinmenus": "off"}}, {"label": "On", "set": {"idleinmenus": "on"}}],
+      "defaults": {"idleinmenus": "off"}
+    },
+    {
+      "id": "sortlists",
+      "label": "Sort lists",
+      "help": "In a menu, Square (the button for tools) changes the order of items, skills and gear. The save keeps its own.",
+      "group": "Settings",
+      "choices": [{"label": "Off", "set": {"sortlists": "off"}}, {"label": "On", "set": {"sortlists": "on"}}],
+      "defaults": {"sortlists": "off"}
+    },
+    {
+      "id": "encounters",
+      "label": "Encounter rate",
+      "help": "How often monsters attack on the way. Battles of the story always come.",
+      "group": "Settings",
+      "choices": [
+        {"label": "Off", "set": {"encounters": "off"}},
+        {"label": "0.25x", "set": {"encounters": "1/4"}},
+        {"label": "0.5x", "set": {"encounters": "1/2"}},
+        {"label": "Original", "set": {"encounters": "original"}},
+        {"label": "1.5x", "set": {"encounters": "3/2"}},
+        {"label": "2x", "set": {"encounters": "2"}}
+      ],
+      "defaults": {"encounters": "original"}
+    },
+    {
+      "id": "exp",
+      "label": "Exp",
+      "help": "How much Exp you get from a battle. The message after it counts it in.",
+      "group": "Settings",
+      "choices": [
+        {"label": "Off", "set": {"exp": "off"}},
+        {"label": "0.5x", "set": {"exp": "1/2"}},
+        {"label": "Original", "set": {"exp": "original"}},
+        {"label": "1.5x", "set": {"exp": "3/2"}},
+        {"label": "2x", "set": {"exp": "2"}},
+        {"label": "3x", "set": {"exp": "3"}}
+      ],
+      "defaults": {"exp": "original"}
+    },
+    {
+      "id": "gella",
+      "label": "Gella",
+      "help": "How much money you get from a battle. The message after it counts it in.",
+      "group": "Settings",
+      "choices": [
+        {"label": "Off", "set": {"gella": "off"}},
+        {"label": "0.5x", "set": {"gella": "1/2"}},
+        {"label": "Original", "set": {"gella": "original"}},
+        {"label": "1.5x", "set": {"gella": "3/2"}},
+        {"label": "2x", "set": {"gella": "2"}},
+        {"label": "3x", "set": {"gella": "3"}}
+      ],
+      "defaults": {"gella": "original"}
+    },
+    {
+      "id": "itemfix",
+      "label": "255 item fix",
+      "help": "On: swapping items in a battle no longer turns one item into 255.",
+      "group": "Settings",
+      "choices": [{"label": "Off", "set": {"itemfix": "off"}}, {"label": "On", "set": {"itemfix": "on"}}],
+      "defaults": {"itemfix": "off"}
+    },
+    {
+      "id": "forward",
+      "label": "Fast forward",
+      "help": "With R3 the game goes faster, but not battles. The music keeps its pace.",
+      "group": "Settings",
+      "choices": [
+        {"label": "Off", "set": {"forward": "off"}},
+        {"label": "2x", "set": {"forward": "2"}},
+        {"label": "3x", "set": {"forward": "3"}},
+        {"label": "4x", "set": {"forward": "4"}}
+      ],
+      "defaults": {"forward": "off"}
+    },
+    {
+      "id": "forwardmode",
+      "label": "Fast forward mode",
+      "help": "Toggle: R3 switches it on and off. Hold: it is on only while R3 is down.",
+      "group": "Settings",
+      "choices": [{"label": "Toggle", "set": {"forwardmode": "toggle"}}, {"label": "Hold", "set": {"forwardmode": "hold"}}],
+      "defaults": {"forwardmode": "toggle"}
+    },
+    {
+      "id": "start",
+      "label": "Boot",
+      "help": "Logos, film and title, or straight to your saves. From the next start.",
+      "group": "Settings",
+      "choices": [{"label": "Original", "set": {"start": "intro"}}, {"label": "Skip intro", "set": {"start": "saves"}}],
+      "defaults": {"start": "intro"}
+    }
+  ],
+  "system": {
+    "windows": {"version": "10"},
+    "linux": {"glibc": "2.34"},
+    "macos": {"version": "11"},
+    "minimum": {"cpu": "64 bits", "ram": "2 GB", "storage": "1 GB while the game is built, 10 MB afterwards, and the disc image"}
+  }
+}

@@ -223,7 +223,7 @@ through Steam; those of step 6 and 7 not yet.
 
 The log of the last run is `log.txt`, that of the run before `log-previous.txt`, and the last older one that tells of a standstill `log-standstill.txt`: in `~/.local/share/wildarms/` on Linux, `~/Library/Application Support/Wild Arms/` on
 a Mac, `Saved Games\Wild Arms\` on Windows; on Android "Share the log" gives all of them. Whoever sends it with a report helps to find what went wrong. Every line is in the
-file at once, also when the player then kills the program.
+file at once, also when the player then kills the program. Under a launcher they are in its folder, with other names ("For a launcher").
 
 Two things look the same to a player: the picture stands still and the music plays on. In the first the game's thread hangs. In the second it runs, but waits for a box
 that never opens. There is a net under both; it is always on, and in a sound game it only looks.
@@ -522,7 +522,7 @@ A player has a disc image and no compiler. A **download** for their system has o
 in a folder. No make, no shell, no Python, no network, nothing installed. Why it is done this way is in `STUDY-INSTALLER.md`. Setup has a window, for a controller, touch, a mouse and the keyboard, and does the same in a terminal.
 
     docker build -t wildarms-setup -f port/package/Dockerfile.setup port/package          # after wildarms-zig and wildarms-package64
-    WILDARMS_IMAGE=wildarms-setup port/pk port/setup/make-setup.sh [SYSTEM...]            # linux, windows, mac, mac-intel -> build/port/setup/Holmcross-setup-SYSTEM.*
+    WILDARMS_IMAGE=wildarms-setup port/pk port/setup/make-setup.sh [SYSTEM...]            # linux, windows, mac, mac-intel -> build/port/setup/Holmcross-VERSION-SYSTEM.*
 
     ./holmcross-setup                                                                     # the window; on Windows "Holmcross Setup.exe", on a Mac "Holmcross Setup.app"
     ./holmcross-setup --disc="Wild Arms (USA).bin" --to=~/Games/Holmcross [--copy-disc]   # in a terminal; on Windows files\holmcross-setup.exe
@@ -553,6 +553,7 @@ has what it reads and writes, and waits for the steps that make what it reads, a
 | `ui.h`, `ui.c` | buttons, a list, and which of them has the focus |
 | `draw.h`, `draw.c`, `letters.py` | letters and boxes into plain memory: Noto Sans by stb_truetype, and GNU Unifont for file names in other scripts |
 | `find.h`, `find.c` | looks for the disc image |
+| `launcher.h`, `launcher.c` | for a launcher of many games: builds and says how far it is in the launcher's words, and starts the game ("For a launcher") |
 | `app.c`, `trial_load.c` | only in the app for Android: Setup without a window, and what starts the game's library for the trial ("It builds the game") |
 | `installed.h`, `installed.c` | the game that is there already: its version, the list of its files, removing it, and where the last one went |
 | `desktop.h`, `desktop_unix.c`, `desktop_windows.c` | the player's folders and drives, starting the game, Steam, the start menu |
@@ -661,8 +662,26 @@ The game itself takes 5 to 6 MB with SDL2 beside it, and the disc image if it is
 the 64-bit one that `make` builds 16 of 19, and in the other three one or two words of memory: addresses in the program itself (`attackFrames`, which points at a local variable, and the tags of two primitives),
 for zig's clang lays out the wasm in another way than wasi-sdk's.
 
+### For a launcher
+
+[RecompLauncher](https://recomplauncher.com) installs and starts many games of this kind, from their releases. What it has to know of ours is in `recomplauncher.json`; it reads the one at the top of the download,
+beside Setup, where `make-setup.sh` puts it, and never the one in the repository. Its own description: [docs/DEVELOPERS.md](https://github.com/elripalda/RecompLauncher/blob/main/docs/DEVELOPERS.md).
+
+- **Building** is its step "prepare": `holmcross-setup --prepare --disc=FILE --to=FOLDER`. No window; lines `progress 0.25 ...`, or `wrong-input game ...` with what is wrong with the file. It runs that before the
+  game is started, and when all of the game is there, of this version and for this file, nothing is done: the sizes and checksums of its own files are looked at, not those of the disc image.
+- **Playing** is `holmcross-setup --play --disc=FILE --to=FOLDER`: the game starts in its place, on Windows beside it until it ends. Whatever else is on the line is for the game.
+- **Everything is in its folder.** It sets `RECOMPLAUNCHER_DATA`, and then the saves, states, settings, mods and logs are there and nowhere else, the game in `game/`, what is only made for speed in `cache/`, and the logs are `logs/log.log`,
+  `log-previous.log` and `log-standstill.log`, for the newest `.log` goes along with a report of a crash. Without that variable nothing is any different. Saves that a player has already are not copied there by themselves; they
+  can copy `card1.mcd` and `card2.mcd` into it.
+- **The settings** of its page are the rows of our menu, without those for Android and the language. `port/tests/launcher.py --write` puts them into the file after a change of `port/sys/settings.c`.
+- **The names of the downloads** say version, system and processor, as it goes by them, and on a Mac it takes no `.tar.gz`.
+
+Neither Setup nor the game looks for a newer version or goes online for one, so there was nothing to switch off.
+
 ### Tests
 
+    python3 port/tests/launcher.py                                                        # recomplauncher.json against the source
+    python3 port/tests/launcher.py run build/port/setup/linux "disc/Wild Arms (USA).bin"     # Setup as a launcher starts it (image wildarms-test64), also on a real Windows or Mac
     port/tests/setup.sh "disc/Wild Arms (USA).bin"                                        # Linux: a bare container, no network, no program of the system's
     WILDARMS_IMAGE=wildarms-setup port/pk port/tests/setup.py contents                    # what is in the downloads
 
