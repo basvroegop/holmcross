@@ -224,7 +224,8 @@ def run(download, disc):
     outside += players_folder() if players_folder() != before else []
     expect("nothing outside the launcher's folder", not outside, outside)
 
-    changed = next(p for p in done.parent.iterdir() if p.is_file() and not p.name.startswith("setup-") and p.suffix not in (".txt", ".sh"))
+    app = done.parent / "Holmcross.app/Contents/MacOS"                   # a Mac's program is in a folder
+    changed = next(p for p in (app if app.exists() else done.parent).iterdir() if p.is_file() and not p.name.startswith("setup-") and p.suffix not in (".txt", ".sh"))
     with changed.open("ab") as file:
         file.write(b"x")
     code, lines, numbers = prepare(image)

@@ -36,6 +36,11 @@ The table is in the order of building (user, 2026-12-23): the settings menu, the
 | The music of Wild Arms 2, as a mod | user, 2026-12-26 | **done** (2026-12-26): an ordinary mod with 25 lines to choose from; the music comes from an own disc of that game: `README.md`, "Music of Wild Arms 2" |
 | Random battles off and on with one press: on the second screen's bar, beside the speed, and on a button of the controller ("is er in de bovenrij op tweede scherm nog plek voor een 'encounters off' toggle? en ik wil ook dat die toggle bindable is in de controller settings"; "Knop mag naast ffwd") | user, 2026-12-27 | **built** (2026-12-27): `README.md`, "How many battles, and what they give". It changes "Encounter rate" and gives the rate from before back. No button of the controller has it at first. Not tried with a real finger |
 | Encounter rate, and how much Exp and Gella a battle gives: lower or higher, in the settings | user, 2026-12-26 | **built** (2026-12-26): `README.md`, "How many battles, and what they give". Three lines on the page "Settings", at the original's at first: off to 2 times as many battles, 1/2 to 3 times the Exp and the Gella, and none at all (*Off*; user, 2026-12-27) |
+| RecompLauncher can build, start and set up the game | user, 2027-01-01 | **done** (2027-01-01): `README.md`, "For a launcher" |
+| Recomp Achievements | user, 2027-01-01 | to do; see below |
+| An AppImage for Linux | user, 2027-01-01 | to do; see below |
+| The downloads built by GitHub | user, 2027-01-01 | to do; see below |
+| Saves shared with the launcher on Android | user, 2027-01-01 | to do; see below |
 
 ## Settings menu in the game
 
@@ -368,6 +373,13 @@ save), and for the one who reloads ARMs: often not the smith, but somebody who s
 
 **Colours** (GitHub #3, taken up by the user, 2026-12-29). Done: seven styles, and rows for brightness, contrast, saturation, gamma and temperature, all off by default, with our own arithmetic; see `README.md`, "Other colours". With the CRT filter they have
 a page of their own, "Filters", within "Screen". Not wanted for now: colour tables of a player's own (`.cube`), and shaders of anybody else's: the licences of libretro's differ from one to the next, and many are GPL, which our downloads cannot carry.
+
+**What RecompLauncher's standards still ask for** (user, 2027-01-01), none of it begun:
+- *Recomp Achievements* (https://github.com/elripalda/RecompAchievements): achievements, Beaten and Mastered, and leaderboards of the launcher's own, beside RetroAchievements. To find out first: whether both can be on at once, and who writes the set for this game.
+  Nobody else's set is copied.
+- *An AppImage for Linux*: one file that starts by itself, in place of a folder to unpack. Setup looks for its source and compiler beside itself, and the disc beside the download: both need another way from within such a file.
+- *The downloads built by GitHub*: so that everybody can see that a download comes from the source. Setup's downloads have neither the game nor Sony's headers in them, so it should be possible without either (to be tried). The Android app is signed with a key that must stay off GitHub unless the user decides otherwise.
+- *Saves shared on Android*: the launcher reads and writes an app's saves through a door that the app opens for it, to back them up and carry them to another device.
 
 **The music of Alter Code: F** (user, 2026-12-25; the last of the list). The music of the remake for the PlayStation 2 in place of the original's. Built in, or a mod? Proposed: both halves where they belong.
 - *The port* has learned one general thing: **done** (2026-12-26). A mod may bring a sound file for a piece of music, by its name (`README.md`, "Music of your own"). It serves every other arrangement as well, and nothing of it is about this game or

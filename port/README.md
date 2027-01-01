@@ -609,7 +609,7 @@ a newer version. While the game runs, nothing of it is replaced or removed.
 
 **The list.** A building ends with `setup-files.txt` in the game's folder:
 
-    version  1.0.2                  what the game is
+    version  1.0.3                  what the game is
     folder   licences               made by Setup
     file     SIZE MD5 README.txt    put there by Setup
     link     PATH                   (a Mac's app has some)
@@ -2150,7 +2150,7 @@ question, no file. A player has logged in at the real server (2026-12-25, on Win
 
 **Rules** (https://docs.retroachievements.org/general/recomps-and-decomps, read on 2026-12-24 and again on 2026-12-25). Ports are welcome in casual mode without asking. Hardcore is switched off right after
 `rc_client_create`, and nothing in the port turns it on; so there are no leaderboards either. The set is the original game's, found by the sum of the player's own disc. Only the name and their key ("token") are
-kept, never the password. Every question carries a name of our own, `Holmcross/1.0.2 (Linux) rcheevos/12.5` or `(Windows)`, with nothing about the player or the machine in it. **They do not know that name yet**: until
+kept, never the password. Every question carries a name of our own, `Holmcross/1.0.3 (Linux) rcheevos/12.5` or `(Windows)`, with nothing about the player or the machine in it. **They do not know that name yet**: until
 the owner of the project tells them (a message to RAdmin on their site), a player gets a warning "Unknown Emulator", shown as a message and not as an achievement. Faults of achievements in this port are
 reported to this project, not to them.
 

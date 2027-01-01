@@ -9,8 +9,8 @@
 
 // The version, for a player: Setup tells an older game from a newer one by it (port/setup/installed.h). This is its one place; the second line is the first as
 // Windows wants it.
-#define GAME_VERSION    "1.0.2"
-#define GAME_VERSION_4  1,0,2,0
+#define GAME_VERSION    "1.0.3"
+#define GAME_VERSION_4  1,0,3,0
 
 #define PACKAGE_SDL     "lib/libSDL2-2.0.so.0"
 #define SYSTEM_SDL      "libSDL2-2.0.so.0"

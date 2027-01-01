@@ -9,6 +9,15 @@ original was.
 **There is no file of the game in these downloads.** No pictures, no music, no maps, no story. You need your own disc. What you load is Holmcross Setup, or on Android the app: it has the
 source and a compiler, and builds the program on your own device, in a few minutes. It uses no network for that.
 
+## New in 1.0.3
+
+- **Support for [RecompLauncher](https://recomplauncher.com)**, on Windows, Linux and the Mac. The launcher can build the game from your own disc, start it, show its settings, and find its saves, logs and mods.
+  Have you played Holmcross before? Under the launcher the game has a folder of its own, so it begins without your saves. To take them along, copy `card1.mcd` and `card2.mcd` into that folder, which the launcher can open for you.
+- **Setup on Windows** could fail to build the game after an earlier attempt had been ended half way. That is mended.
+- **The downloads have other names**, which say the version, the system and the processor. The ones for the Mac are `.zip` files now.
+
+The game itself plays just as in 1.0.2. If that works for you and you do not use the launcher, you do not need this version.
+
 ## New in 1.0.2
 
 - **A page "Filters"** (Settings, Screen, Filters). The CRT filter and the curved screen are there now, and new with them:
