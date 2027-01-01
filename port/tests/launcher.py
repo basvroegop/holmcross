@@ -131,7 +131,7 @@ def players_folder():
 
 
 def run(download, disc):
-    place = Path(tempfile.mkdtemp(prefix="launcher test "))             # with spaces, as a player's folders have them
+    place = Path(tempfile.mkdtemp(prefix="launcher tést "))             # with a space and an accent, as a player's folders have them
     install, data = place / "install", place / "install/recompdata"
     data.mkdir(parents=True)
     (install / ".recomplauncher-tmp").mkdir()
